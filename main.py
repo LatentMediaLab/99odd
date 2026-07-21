@@ -39,27 +39,13 @@ _USED_KANJI_PATH = pathlib.Path(__file__).parent / ".cache" / "used_kanji.json"
 
 # Fonts for Latin / kanji text
 _FONT_PATHS = [
-    "/System/Library/Fonts/Hiragino Sans GB.ttc",
-    "/System/Library/Fonts/Hiragino Sans.ttc",
-    "/System/Library/Fonts/Hiragino Mincho ProN W3.ttc",
-    "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc",
-    "/System/Library/Fonts/ヒラギノ明朝 ProN W3.ttc",
+    "/fonts/IBMPlexSansJP-Regular.ttf",
     "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
     "/Library/Fonts/Arial Unicode.ttf",
-]
-_GLOB_FONT_PATTERNS = [
-    "/System/Library/Fonts/Hirag*.ttc",
-    "/System/Library/Fonts/*ラギノ*.ttc",
-    "/System/Library/Fonts/Supplemental/*.ttf",
-    "/Library/Fonts/*.ttf",
 ]
 
 # Arabic-capable fonts only (Hiragino doesn't cover Arabic script)
-_ARABIC_FONT_PATHS = [
-    "/System/Library/Fonts/Supplemental/Arial Unicode.ttf",
-    "/Library/Fonts/Arial Unicode.ttf",
-    "/System/Library/Fonts/DecoTypeNastaleeqUrdu.ttc",
-]
+_ARABIC_FONT_PATH = "/fonts/IBMPlexSansArabic-Regular.ttf"
 
 
 class State(Enum):
@@ -75,22 +61,15 @@ def _load_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
                 return ImageFont.truetype(fp, size=size)
             except Exception:
                 continue
-    for pattern in _GLOB_FONT_PATTERNS:
-        for fp in sorted(glob.glob(pattern)):
-            try:
-                return ImageFont.truetype(fp, size=size)
-            except Exception:
-                continue
     return ImageFont.load_default()
 
 
 def _load_arabic_font(size: int) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
-    for fp in _ARABIC_FONT_PATHS:
-        if pathlib.Path(fp).exists():
-            try:
-                return ImageFont.truetype(fp, size=size)
-            except Exception:
-                continue
+    if pathlib.Path(_ARABIC_FONT_PATH).exists():
+        try:
+            return ImageFont.truetype(_ARABIC_FONT_PATH, size=size)
+        except Exception:
+            pass
     return _load_font(size)
 
 
