@@ -231,3 +231,4 @@ desktop.ini
 test/
 assets/
 debug*
+.kanjivg_cache
